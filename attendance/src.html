@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharmacy Attendance Tracker</title>
+<style>
+/* Neutral look: dark blue accents, Arial and Palatino (system fonts, nothing downloaded). */
+:root{--b:#1f4e79;--red:#b3261e;--grey:#78797C;--bg:#f4f4f5;--line:#d4d4d6;--txt:#000;--mut:#5f6063;--warn:#8a5a00;--bad:#b3261e}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:14px/1.45 Arial,Helvetica,sans-serif;background:var(--bg);color:var(--txt)}
+h1,h2,h3,legend{font-family:Arial,Helvetica,sans-serif;color:var(--b);text-transform:uppercase;letter-spacing:.02em}.doc p,.doc li,.doc blockquote{font-family:Palatino,"Palatino Linotype","Book Antiqua",serif;font-size:15px}
+.brandbar{background:#fff;display:flex;align-items:center;gap:0;border-bottom:4px solid var(--b)}
+/* clear space: >= 1/3 of the logotype height on every side (logotype is ~62% of the PNG height, so 56px tall -> ~35px logotype -> 12px min) */
+.brandbar .logo{display:block;height:56px;width:auto;margin:14px 18px;box-sizing:content-box}
+.brandbar .app{border-left:1px solid var(--line);padding:4px 18px;font-weight:bold;color:var(--b);text-transform:uppercase;letter-spacing:.04em}
+footer{background:var(--b);color:#fff;padding:6px 18px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-top:20px}
+header{background:#fff;color:var(--txt);border-bottom:1px solid var(--line);padding:8px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header h1{display:none}#who{font-size:13px}.st{font-size:12px;opacity:.9;margin-left:auto}
+button,select,input,textarea{font:inherit}button{background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer;color:var(--txt)}
+button.pri{background:var(--b);color:#fff;border-color:var(--b)}:focus-visible{outline:3px solid #f59e0b}
+input,select{border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff}
+#topnav{display:flex;gap:2px;padding:0 18px;background:#1f4e79;flex-wrap:wrap;position:sticky;top:0;z-index:20}.rfw{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 0;color:#e8eef5;font-size:12px}#bTopRefresh{background:#fff;color:#1f4e79;border:1px solid #fff;border-radius:4px;padding:3px 10px;font-weight:700;cursor:pointer}#bTopRefresh:focus-visible{outline:3px solid #fff;outline-offset:2px}#rfLbl.rfwarn{color:#ffe08a;font-weight:700}.mg{position:relative}
+#topnav .mb{background:transparent;color:#fff;border:0;border-radius:0;padding:10px 14px;font:600 13px Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+#topnav .mb:hover,#topnav .mb:focus-visible,#topnav .mb[aria-expanded=true]{background:#163a5a;outline:none}#topnav .mb.cur{box-shadow:inset 0 -4px 0 #fff}
+.mm{position:absolute;left:0;top:100%;min-width:230px;background:#fff;border:1px solid #d8d8d8;border-top:3px solid #1f4e79;box-shadow:0 8px 20px rgba(0,0,0,.18);list-style:none;margin:0;padding:4px 0;z-index:30}
+.mm li{position:relative}.mm .mm{left:100%;top:-7px}.mm button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:8px 16px;color:#231f20;font:14px Arial,Helvetica,sans-serif;cursor:pointer}
+.mm button:hover,.mm button:focus{background:#e8eef5;color:#1f4e79;outline:none}.mm button.cur{box-shadow:inset 4px 0 0 #1f4e79;font-weight:700;color:#1f4e79}.mm button[aria-expanded=true]{background:#e8eef5}
+header>button{display:none}
+@media (max-width:760px){#topnav{flex-direction:column;padding:0}.mg{width:100%}#topnav .mb{width:100%;text-align:left}.mm,.mm .mm{position:static;box-shadow:none;border:0;border-left:4px solid #1f4e79;min-width:0}.mm .mm{margin-left:12px}}
+main{padding:12px 18px;max-width:1300px;margin:auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}.card h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px}.kpi b{display:block;font-size:22px}.kpi span{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eef2f7;font-size:12px}
+tr.del td{text-decoration:line-through;color:#999}
+.band{padding:1px 7px;border-radius:10px;font-size:12px;white-space:nowrap}.b1{background:#FDE2BA}.b2{background:#F99D1C}.b3{background:var(--red);color:#fff}.b4{background:var(--b);color:#fff}
+.unk{background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px}.spin{color:var(--b);font-weight:bold}.spin::before{content:"";display:inline-block;width:12px;height:12px;border:2px solid var(--b);border-top-color:transparent;border-radius:50%;animation:sp 1s linear infinite;margin-right:5px;vertical-align:-2px}@keyframes sp{to{transform:rotate(360deg)}}
+.banner{background:#fff7ed;border:1px solid #f59e0b;border-left:6px solid #f59e0b;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.banner.bad{background:#fef2f2;border-color:#dc2626}
+.sg td{font-size:12px;white-space:nowrap}.k-pto{background:#dbeafe}.k-callout{background:#fecaca}.k-leave,.k-jury{background:#e9d5ff}.k-off,.k-none{color:#999}.k-training{background:#dcfce7}.k-note{outline:2px dashed #f59e0b}
+.fake{background:#b91c1c;color:#fff;text-align:center;font-weight:700;padding:5px}
+.tag{display:inline-block;border-radius:10px;padding:0 7px;font-size:12px;margin:1px;background:#e5e7eb}.t-approach{background:#fef3c7}.t-crossed{background:#fecaca}.t-drop{background:#dcfce7}.t-flag{background:#fee2e2;color:#991b1b;font-weight:600}.t-pat{background:#e0e7ff}
+.msg{color:var(--warn);font-size:12px}.mut{color:var(--mut);font-size:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.av{width:28px;height:28px;border-radius:50%;object-fit:cover;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center;background:#78797C;color:#fff;font:600 11px/1 Arial,Helvetica,sans-serif;margin-right:6px;flex:none}.av.lg{width:72px;height:72px;font-size:24px;margin-right:12px}.rhead{display:flex;align-items:center}
+.wdt td{vertical-align:top}.wdt select,.wdt input:not([type=checkbox]){max-width:220px}.wd-unmatched td:first-child{border-left:4px solid #1f4e79}.wd-low td:first-child{border-left:4px solid #F99D1C}
+.heat{display:flex;flex-wrap:wrap;gap:12px}.heat table{border-collapse:collapse;font-size:10px}.heat td{width:22px;height:18px;text-align:center;border:1px solid #fff;padding:0}.heat caption{font-weight:700;color:#1f4e79}.h0{background:#f4f4f4}.h1{background:#F5B5B5}.h2{background:#EC7E7E}.h3{background:#E44A4A;color:#fff}.h4{background:#C93030;color:#fff}.h5{background:#A62B2B;color:#fff}
+.bar{display:inline-block;height:10px;background:#1f4e79;vertical-align:middle}.bar.b2{background:#78797C}.bar.b3{background:#008D96}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.gc{background:#fff;border:1px solid var(--line);border-left:6px solid;border-radius:8px;padding:8px;font-size:13px}
+.lk{margin:6px 0}.lk .lkr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:3px 0}#evDlg #evForm{border:0;margin:0}
+.heat td.hc{width:34px;height:30px;position:relative;cursor:pointer;font-size:12px;vertical-align:bottom}.heat td.hc small{position:absolute;top:1px;left:2px;font-size:8px;opacity:.8}.heat td.hc b{display:block;text-align:center}.heat td.hbk{background:#fff;border:1px dashed #ccc!important}.heat td.hol{box-shadow:inset 0 0 0 2px #008D96}.heat th.wk{font-size:9px;white-space:nowrap;text-align:right;color:#555}.hnone{background:none}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 14px;align-items:start}.hgrid .hmo{min-width:0;border:1px solid #e3e3e3;border-radius:6px;padding:4px 6px;break-inside:avoid}.hgrid table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px;margin:0}.hgrid caption{font-weight:700;text-align:left;padding:2px 0}.hgrid th.wk{width:52px;padding:0 2px;white-space:nowrap;line-height:1.1;font-size:8px;text-align:left}main:has(#analytics:not([hidden])){max-width:min(2200px,98vw)}.hgrid td.hc{width:auto;height:30px}
+@media (max-width:600px){.hgrid{grid-template-columns:1fr}}
+@media print{.hgrid{grid-template-columns:repeat(3,1fr);gap:6px}.hgrid td.hc{height:22px;font-size:10px}.hgrid th.wk{width:38px;font-size:7px}main:has(#analytics:not([hidden])){max-width:none}.heat td.hc,.hlg i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.pref{color:#1f4e79;border-bottom:1px dotted #1f4e79;cursor:help;white-space:nowrap}.pref:focus{outline:2px solid #008D96;outline-offset:1px}
+#ppop{position:fixed;z-index:60;max-width:460px;max-height:70vh;overflow:auto;background:#fff;border:1px solid #1f4e79;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 12px;font-size:13px;line-height:1.4}
+#ppop.big{max-width:680px}#ppop h4{margin:0 0 4px;color:#1f4e79;font-size:13px;text-transform:uppercase;letter-spacing:.03em}#ppop .ctx{background:#f6f3f3;border-left:3px solid #ccc;padding:4px 8px;margin:4px 0;color:#444}
+#ppop .sec{border-left:3px solid #1f4e79;padding:4px 8px;margin:4px 0}#ppop .dec{background:#e0f2f1;border-radius:6px;padding:4px 8px;margin:6px 0 0}#ppop .dec li{margin:2px 0}#ppop .x{float:right;border:0;background:none;font-size:16px;cursor:pointer}
+#ppop table.pt,.polsec table.pt{border-collapse:collapse;margin:4px 0}#ppop table.pt td,#ppop table.pt th,.polsec table.pt td,.polsec table.pt th{border:1px solid #ccc;padding:2px 8px;text-align:left}
+.polcard{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:12px 0}.polcard .meta{color:#555;font-size:12px}.polsec{scroll-margin-top:70px;padding:2px 6px;border-radius:4px}.polsec:target,.polsec.hl{background:#fff7d6}
+.polgrp{margin:10px 0 2px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px;color:#1f4e79}
+.gd{border-top:1px solid var(--line);padding:10px 0;scroll-margin-top:70px}.gd h3{margin:0 0 4px}.gdz{display:block;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%}.gdz:focus-visible{outline:3px solid #1f4e79}#gdZoom{max-width:96vw;max-height:94vh;padding:8px;overflow:auto}#gdZoom img{display:block;max-width:none}#gdZoom .x{position:sticky;top:0;float:right;font-size:20px}#gdZoom p{margin:0 0 6px;font-weight:bold}.gd img{max-width:100%;border:1px solid #ddd;border-radius:6px;display:block;margin:6px 0}.gd dl{margin:4px 0}.gd dt{font-weight:700}.gd dd{margin:0 0 4px 0}
+#gdIndex{columns:4 200px;font-size:13px}#gdIndex .hxs{color:#78797C;font-size:11px}#gdIndex a.hx{display:inline}#gdIndex .hxe{break-inside:avoid}#gdIndex a{display:block}#gdIndex .gdg{break-inside:avoid}.gdl{font-weight:700;color:#1f4e79;margin-top:4px}
+@media print{.polcard{break-inside:auto}#ppop{display:none!important}.gd{break-inside:avoid}}
+.hlg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:4px 0 8px}.hlg i{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-right:3px;border:1px solid #ddd;font-style:normal;font-size:10px;text-align:center;line-height:14px}.hlg i.hbk{border-style:dashed;background:#fff}.hlg i.hlh{box-shadow:inset 0 0 0 2px #008D96}.hcap{font-weight:600}.holt{background:#e0f2f1;color:#00585e;border-radius:10px;padding:0 6px;font-size:12px;white-space:nowrap}th.holh{background:#e0f2f1}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f4e79;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px #fff}
+a.gl{color:inherit;text-decoration:underline dotted;text-underline-offset:2px;cursor:help}.cq .qc{border:1px solid var(--line);border-left:5px solid #1f4e79;border-radius:8px;padding:8px;margin-bottom:10px}.cq .me td{font-weight:700;outline:2px solid #1f4e79}.wzs{display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid var(--line)}.wzs.cur{background:#e8eef5}.prog{height:10px;background:#eee;border-radius:5px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:#1f4e79}
+a.q{display:inline-block;width:17px;height:17px;border-radius:50%;background:#e3ebf4;color:#1f4e79;text-align:center;font-size:11px;line-height:17px;text-decoration:none;margin-left:4px;font-weight:700}
+dialog{border:1px solid var(--line);border-radius:10px;max-width:560px;width:95%}dialog::backdrop{background:#0006}
+svg text{font-size:11px;fill:#444}.doc h3{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}.doc blockquote{margin:4px 0 8px;padding:4px 10px;border-left:3px solid #94a3b8;color:#334;background:#f8fafc}
+.sig{margin-top:30px;display:flex;gap:40px}.sig div{flex:1;border-top:1px solid #000;padding-top:3px;font-size:12px}
+@media print{header,nav,.noprint,a.q{display:none!important}body{background:#fff}.card,.kpi,.gc{border-color:#999;break-inside:avoid}main{padding:0}}
+</style></head><body>
+<div class="brandbar"><span class="app">Pharmacy Attendance Tracker</span></div>
+<div id="fakeBanner" class="fake" hidden>FAKE SAMPLE DATA — not real employees</div>
+<header><h1>Pharmacy Attendance Tracker</h1><span id="who"></span>
+<button id="bFolder">Select data folder</button><button id="bOpen">Open data file</button><button id="bNew">Create data file</button><button id="bReconnect" hidden>Reconnect</button>
+<button id="bSched">Select schedule file</button><button id="bRefresh" title="Refresh: re-read the latest synced data file and schedule from disk (picks up other managers' changes). Doesn't ask for permission.">Refresh</button><span id="busy" class="spin" role="status" hidden>Loading…</span><button id="bXlsx">Export to Excel</button><button onclick="print()">Print view</button>
+<input type="file" id="fImp" accept=".json,application/json" hidden><input type="file" id="fSched" accept=".xlsx" hidden><input type="file" id="fRestore" accept=".json,application/json" hidden>
+<span class="st" id="status" role="status" aria-live="polite">No data file connected</span></header>
+<nav id="topnav" aria-label="Main menu"></nav>
+<main>
+<div id="banners"></div>
+<div class="card row noprint" id="filters" role="group" aria-label="Filters">
+ <label>Manager<select id="fMgr"></select></label><button id="bMine" type="button">My team</button><label>Site<select id="fSite"></select></label>
+ <label>Employee<select id="fEmp"></select></label><label>Status<select id="fStatus"><option value="active">Active</option><option value="inactive">Inactive</option><option value="">All</option></select></label>
+ <label>From<input type="date" id="fFrom"></label><label>To / as of<input type="date" id="fTo"></label></div>
+<section id="dash" data-t="Dashboard">
+ <div class="kpis" id="kpis"></div>
+ <div class="card"><h2>Alerts <span class="cite"> (PP-01.02.10–.12)</span> <a class="q" href="#h-alerts" aria-label="Help: alerts">?</a></h2><div id="alerts"></div></div>
+ <div class="card" id="dOut"><h2>Who's out <span class="cite"> (PP-01.02.01–.02)</span> <a class="q" href="#g-coverage" aria-label="Help: coverage">?</a></h2><div class="row noprint"><button type="button" id="dOutPrev" aria-label="Previous day">◀ Prev</button><button type="button" id="dOutToday">Today</button><button type="button" id="dOutNext" aria-label="Next day">Next ▶</button><b id="dOutDate"></b><button type="button" id="dOutOpen">Open full Who's out view</button></div><div id="dOutList"></div></div>
+ <div class="card"><h2>At a warning level <span class="cite"> (PP-01.02.11)</span> <a class="q" href="#h-levels" aria-label="Help: warning levels">?</a></h2><div id="flagged"></div></div>
+ <div class="card"><h2>Doctor's note reminders <span class="cite"> (PP-01.02.04, .08)</span> <a class="q" href="#g-docnote" aria-label="Help: doctor's note">?</a></h2><div id="docs"></div></div>
+ <div class="grid2"><div class="card"><h2>Monthly events by type</h2><div id="trend"></div></div><div class="card"><h2>Points by site (current, by event site) <a class="q" href="#g-point" aria-label="Help: points">?</a></h2><div id="bysite"></div></div></div>
+</section>
+<section id="analytics" data-t="Staffing &amp; leave" hidden>
+ <div class="card row noprint" id="anF"><label>From<input type="date" id="anFrom"></label><label>To<input type="date" id="anTo"></label><label>Site / section<select id="anSite"></select></label><label>Role<select id="anRole"></select></label><label>Manager<select id="anMgr"></select></label><label>Employee<select id="anEmp"></select></label><label><input type="checkbox" id="anLeave" checked> Count Leave in coverage</label><a class="q" href="#h-analytics" aria-label="Help: analytics">?</a></div>
+ <div id="anNo"></div><div class="kpis" id="anKpi"></div>
+ <div class="card" id="anLook"><h2>PRN lookahead <span class="cite"> (PP-01.02.01–.02)</span> <a class="q" href="#h-prn" aria-label="Help: PRN coverage">?</a></h2><div id="anLookT"></div></div>
+ <div class="card" id="anPrn"><h2>PRN coverage by day</h2><form id="prnForm" class="row noprint"><label>Fallback PRN RPh headcount<input type="number" min="0" id="prnP" placeholder="none"></label><label>Fallback PRN tech headcount<input type="number" min="0" id="prnT" placeholder="none"></label><label>Default outs a site absorbs<input type="number" min="0" id="prnA" value="1"></label><span id="prnAbs" class="row"></span><button>Save</button><span class="mut" id="prnSrc"></span></form><p id="prnPeople"></p><div id="anCov"></div></div>
+ <div class="grid2"><div class="card" id="anPto"><h2>PTO <span class="cite"> (PP-01.02.14–.17)</span> <a class="q" href="#h-anpto" aria-label="Help: PTO metrics">?</a></h2><div id="anPtoT"></div></div><div class="card" id="anCall"><h2>Call-outs and OFF days <span class="cite"> (PP-01.02.06)</span> <a class="q" href="#h-ancall" aria-label="Help: call-out metrics">?</a></h2><div id="anCallT"></div></div></div>
+ <div class="card" id="anHeat"><h2>Out-of-office heat calendar</h2><div id="anHeatT"></div></div>
+ <div class="card" id="anSiteC"><h2>Off days by site (replaces the Off Days Analysis "Totals by Site")</h2><div id="anSiteT"></div></div>
+ <div class="card" id="anMonC"><h2>Off days by month (replaces "by Month")</h2><div id="anMonT"></div></div>
+ <div class="card" id="anOffList"><h2>Off-day list (replaces the Live Off sheets)</h2><div id="anOffT"></div></div>
+ <div class="grid2"><div class="card" id="anLeaveC"><h2>Extended leave (aggregate only) <a class="q" href="#h-anleave" aria-label="Help: extended leave">?</a></h2><div id="anLeaveT"></div></div><div class="card" id="anBrad"><h2>Bradford factor (informational) <a class="q" href="#h-bradford" aria-label="Help: Bradford factor">?</a></h2><div id="anBradT"></div></div></div>
+</section>
+<section id="gallery" data-t="Event gallery" hidden><div class="card"><h2>Events (newest first, uses the filters above)</h2><div class="gal" id="gal"></div></div></section>
+<section id="out" data-t="Who's out" hidden><div class="card"><div class="row"><label>Date<input type="date" id="outDate"></label><a class="q" href="#h-coverage" aria-label="Help: coverage flag">?</a></div><div id="outList"></div></div></section>
+<section id="emp" data-t="Employee report" hidden>
+ <div class="card row noprint"><label>Employee<select id="tEmp"></select></label><button type="button" onclick="print()">Print report</button></div>
+ <div class="card" id="report"></div></section>
+<section id="log" data-t="Log event" hidden>
+ <form class="card" id="evForm"><h2 id="evTitle">Log event<span class="cite"> (PP-01.02.05–.09)</span></h2><input type="hidden" id="evId">
+ <div class="row"><label>Employee<select id="evEmp" required></select></label><label>Site where it happened<select id="evSite" required></select></label><label>Date<input type="date" id="evDate" required></label>
+ <label>Type<select id="evType"></select></label>
+ <label id="lAppr"><span><input type="checkbox" id="evAppr"> Manager-approved</span></label>
+ <label>Leave tag (0 pts, PP-01.02.08)<select id="evLeave"></select></label><label id="lDoc"><span><input type="checkbox" id="evDoc"> Documentation on file</span></label></div>
+ <p class="msg" id="evMsg" aria-live="polite"></p>
+ <div class="row"><label style="flex:1">Note<input id="evNote" style="width:100%"></label></div>
+ <p><button class="pri">Save event</button> <button type="button" id="evCancel">Clear</button></p></form></section>
+<section id="hist" data-t="History" hidden><div class="card"><label class="noprint"><input type="checkbox" id="hDel"> Show deleted</label><div id="histT"></div></div></section>
+<section id="sched" data-t="Schedule" hidden>
+ <div class="card row noprint"><label>From<input type="date" id="sFrom"></label><label>To<input type="date" id="sTo"></label><span class="mut" id="sInfo"></span> <a class="q" href="#h-schedule" aria-label="Help: schedule">?</a></div>
+ <div class="card"><h2>Suggestions: schedule vs. logged events<span class="cite"> (PP-01.02.06)</span></h2><p class="mut">Nothing is logged automatically. "Log it" opens a pre-filled form in a pop-up over this list; after Save or Cancel you're back here for the next one.</p><p class="msg" id="sSugMsg" role="status"></p><p class="noprint" id="sSugBar"><label><input type="checkbox" id="sgAll"> Select all shown</label> <button type="button" id="sgLog" disabled>Log selected (0)</button> <span class="mut">Select all follows the date range above.</span></p><div id="sSug"></div></div>
+ <div class="card"><h2>Schedule names not linked to an employee</h2><div id="sUnm"></div></div>
+ <div class="card"><h2>Scheduled shifts</h2><div id="sGrid"></div></div></section>
+<section id="warn" data-t="Corrective actions" hidden>
+ <form class="card row" id="wForm"><h2 style="width:100%">Record a corrective action <span class="cite"> (PP-01.02.11–.13)</span> <a class="q" href="#h-mismatch" aria-label="Help: mismatch">?</a></h2><label>Employee<select id="wEmp" required></select></label><label>Date<input type="date" id="wDate" required></label><label>Level<select id="wLevel"></select></label><label style="flex:1">Note<input id="wNote"></label><button class="pri">Save</button></form>
+ <div class="card"><h2>Mismatches (level reached but no matching warning on file)<span class="cite"> (PP-01.02.11–.13)</span></h2><div id="mism"></div></div><div class="card"><h2>Log</h2><div id="wList"></div></div></section>
+<section id="setup" data-t="Setup" hidden><p class="mut noprint">Lists follow the Status filter above.</p><div class="grid2">
+ <div class="card"><h2>Managers</h2><form class="row" id="mgrForm"><input type="hidden" id="mgrId"><label>Display name<input id="mgrName" required></label><label>Windows username<input id="mgrUser" required></label><label>Add schedule name (optional)<input id="mgrSched" list="schedNames"></label><button>Save</button> <button type="button" onclick="this.form.reset();$('#mgrId').value='';renderLinksEdit()">Clear</button></form><div id="mgrLinks" class="lk"></div><div id="mgrList"></div></div>
+ <div class="card"><h2>Sites</h2><form class="row" id="siteForm"><input type="hidden" id="siteId"><label>Site name<input id="siteName" required></label><button>Save</button></form><div id="siteList"></div></div></div>
+ <div class="card"><h2>Employees</h2><form class="row" id="empForm"><input type="hidden" id="empId"><label>Name<input id="empName" required></label><label>Role<select id="empRole"></select></label><label>Primary site<select id="empSite" required></select></label><label>Manager<select id="empMgr"></select></label><label>Add schedule name (optional)<input id="empSched" list="schedNames"></label><label>PRN eligible sites (PRN staff; Ctrl+click for several)<select id="empPrn" multiple size="3"></select></label><datalist id="schedNames"></datalist><button>Save</button> <button type="button" onclick="this.form.reset();$('#empId').value='';renderLinksEdit()">Clear</button></form><div id="empLinks" class="lk"></div><div id="empList"></div></div>
+ <div class="card" id="holCard"><h2>Company holidays <a class="q" href="#g-holiday" aria-label="Help: holidays">?</a></h2><p class="mut">US federal holidays are calculated by rule (observed on Friday/Monday when they fall on a weekend). Turn off any your pharmacy works. Add company holidays below. All changes are saved in the data file and audit-logged.</p>
+  <label>Year<select id="holYear"></select></label><div class="grid2"><div><h3>Federal</h3><div id="holFed"></div></div><div><h3>Company</h3><form class="row" id="holForm"><input type="hidden" id="holId"><label>Date<input type="date" id="holDate" required></label><label>Name<input id="holName" required></label><label>Site (optional)<select id="holSite"></select></label><button>Save</button> <button type="button" onclick="this.form.reset();$('#holId').value=''">Clear</button></form><div id="holCus"></div></div></div></div>
+ <div class="card" id="linkCard"><h2>Schedule name links</h2><p class="mut">Every schedule name linked to an employee or manager. Unlink returns the name to the unlinked queue; Relink moves it to someone else. Each change needs a reason and is audit-logged (and can be undone from the audit log).</p><label class="noprint">Search<input id="lkSearch" placeholder="name or person"></label><div id="linkList"></div></div>
+ <div class="card" id="ignCard"><h2>Ignored schedule names</h2><p class="mut">Schedule rows that aren't people (headers, section titles). They don't appear in the unlinked list, suggestions or the Setup dot. <b>auto</b> = skipped by the auto-skip rules; Un-ignore puts a name back in the unlinked list. Changes need a reason and are audit-logged (undo from the audit log).</p><label class="noprint"><input type="checkbox" id="ignAuto"> Auto-skip obvious non-names (no letters; PRN / Manager / Pharmacists / Technicians; "… Manager"; "/" + section word)</label><br><label class="noprint">Search<input id="ignSearch" placeholder="name"></label><div id="ignList"></div></div></section>
+<section id="audit" data-t="Audit" hidden><div class="card"><h2>Audit log <a class="q" href="#h-audit" aria-label="Help: audit">?</a></h2><div class="row noprint"><label style="flex:1">Search (actor, action, record, before/after values, reason)<input id="aSearch" type="search" style="width:100%" placeholder="e.g. Dustin link"></label><span class="mut" id="aInfo"></span></div><div id="auditT"></div></div></section>
+<section id="backup" data-t="Backups" hidden><div class="card"><h2>Backups</h2><p class="mut">A snapshot is kept in this browser after every save (last 20). Download one to keep a copy anywhere. Restore replaces the data file and is audited.</p>
+ <p id="bkLast"></p><p><button id="bBkNow" class="pri">Save backup now</button> <button id="bBk">Download full backup</button> <button id="bRestore">Restore from a backup file…</button> <button id="bImp">Merge in a JSON file…</button></p><div id="bkList"></div></div></section>
+<section id="photos" data-t="Photo queue" hidden><div class="card"><h2>Photo queue <a class="q" href="#h-photos" aria-label="Help: photos">?</a></h2><p class="mut">Tracked people with no photo (missing in Workday, or Workday's shared placeholder). Upload a JPG, PNG, WebP or GIF (HEIC/HEIF if this browser can decode it). It's cropped to a 96 px thumbnail and stored in the data file.</p><label><input type="checkbox" id="phAll"> Show everyone (to replace or remove a photo)</label><input type="file" id="fPhoto" accept="image/*,.heic,.heif" hidden><div id="photoQ"></div></div></section>
+<section id="notes" data-t="Doctor's notes" hidden><div class="card noprint"><h2>Attach a doctor's note <span class="cite"> (PP-01.02.08)</span> <a class="q" href="#h-notes" aria-label="Help: doctor's notes">?</a></h2>
+ <form class="row" id="noteForm"><label>Employee<select id="nEmp" required></select></label><label>Attach to event<select id="nEv"></select></label><label>Covers date (if not attached to an event)<input type="date" id="nDate"></label><label>File (PDF, JPG, PNG, WebP, GIF, HEIC)<input type="file" id="nFile" accept=".pdf,image/*,.heic,.heif" required></label><button class="pri">Upload</button></form><p class="mut" id="nStore"></p></div>
+ <div class="card"><h2>Notes on file<span class="cite"> (PP-01.02.04)</span></h2><label class="noprint"><input type="checkbox" id="nDel"> Show deleted</label><div id="noteList"></div></div></section>
+<section id="rules" data-t="Help &amp; Guide A–Z" hidden><div class="card doc" id="hxTop"><h2>Help &amp; Guide A–Z</h2><p class="mut">One place for all help: <b>Part 1, How it works</b> (rules, scoring, data, setup) and <b>Part 2, Guide A–Z</b> (every screen with a screenshot). The index below lists every term, keyword, glossary entry, section, feature, menu item and policy term; several entries can lead to the same section. Every <b>?</b> link in the tracker opens the matching spot here.</p><p class="noprint"><label>Find in index <input id="hxQ" type="search" placeholder="type a word, e.g. tardy" autocomplete="off"></label> <span id="hxN" class="mut"></span></p><div id="gdIndex" class="noprint"></div></div><div class="card doc" id="doc"></div><div class="card doc" id="gdCard"><h2>Part 2. Guide: the tracker from A to Z</h2><p class="mut">Every page and feature, in alphabetical order, with a screenshot (fake sample data) and how it is used, how it should be used, and how it could be used. Click a name to jump to it; <b>Open</b> takes you to that page.</p><div id="gdBody"></div></div></section>
+<section id="policies" data-t="Policies" hidden><div class="card doc"><h2>Policies (full text)</h2><p class="mut">The complete text of the two attendance policies the tracker applies, copied word for word from the policy documents. Hover, focus or tap any policy reference in the tracker to see its section here in a popup. To print a policy, open its PDF copy from the list below (policies folder) and print that.</p>
+<div id="polToc"></div><div id="polPdf" class="noprint"></div><div id="polBody"></div></div></section>
+
+<section id="wdimp" data-t="Workday import" hidden>
+ <div class="card noprint"><h2>Import Workday extract <a class="q" href="#h-workday" aria-label="Help: Workday import">?</a></h2>
+  <p class="mut">Pick the Workday org-chart <b>.zip</b> (organization.xlsx + images folder). If a zip isn't available, pick the extracted <b>organization.xlsx and all the image files together</b>. Everything is read in this browser; nothing is uploaded. Nothing changes until you press Apply.</p>
+  <div class="row"><label>Workday extract<input type="file" id="fWd" accept=".zip,.xlsx,image/*" multiple></label><button type="button" id="wdHigh">Accept all high-confidence</button><button type="button" id="wdIgnAll">Ignore everyone not on the schedule</button><button type="button" class="pri" id="wdApply">Apply accepted</button><label><input type="checkbox" id="wdSame"> Show unchanged</label><label><input type="checkbox" id="wdIgn"> Show ignored</label></div>
+  <div id="wdInfo"></div></div>
+ <div class="kpis" id="wdKpi"></div>
+ <div class="card"><h2>Review queue</h2><p class="mut">Unmatched and low-confidence rows are listed first. Change any match, schedule name, name, role or site; changing a row marks it Accepted.</p><div id="wdRows" class="wdt"></div></div></section>
+<section id="shist" data-t="Schedule history" hidden>
+ <div class="card row noprint"><label>Lookback from<input type="date" id="hFrom"></label><label>To<input type="date" id="hTo"></label><label>Person<select id="hName"></select></label><a class="q" href="#h-history" aria-label="Help: schedule history">?</a></div>
+ <div class="kpis" id="hKpi"></div>
+ <div class="grid2"><div class="card"><h2>Sheet versions</h2><div id="hVer"></div></div><div class="card"><h2>Cross-checks</h2><div id="hX"></div></div></div>
+ <div class="card"><h2>Entries in range</h2><div id="hList"></div></div></section>
+<section id="cmts" data-t="Comments" hidden>
+ <div class="card"><h2>Comment review queue <a class="q" href="#h-comments" aria-label="Help: comment rules">?</a></h2><p class="mut">Comments no rule matched confidently. Pick a category; nothing affects points. Each card shows the other shifts at that site that day.</p><div class="row noprint"><label>Manager<select id="cMgr"></select></label><span class="mut" id="cQInfo"></span></div><div id="cQueue" class="cq"></div></div>
+ <div class="card"><h2>Comment and OFF tracker</h2><div class="row noprint"><label>From<input type="date" id="cFrom"></label><label>To<input type="date" id="cTo"></label></div><div id="cStats"></div></div>
+ <div class="card"><h2>All comments in range</h2><div id="cList"></div></div>
+ <div class="card"><h2>Decision history</h2><div id="cHist"></div></div></section>
+<section id="decs" data-t="Assumptions" hidden>
+ <div class="card"><h2>Assumptions and decisions <a class="q" href="#h-decisions" aria-label="Help: decisions">?</a></h2><p class="mut">Built-in assumptions start as defaults. Any later change needs a reason and is audit-logged.</p><div id="dList"></div></div>
+ <div class="card" id="thCard"><h2>Thresholds and pattern settings <span class="cite"> (PP-01.02.12)</span> <a class="q" href="#g-patterns" aria-label="Help: pattern flags">?</a></h2><p class="mut">Every flag and threshold. Changes need a reason and are audit-logged. Reset returns one setting to its default.</p><div id="thTable"></div></div></section>
+</main>
+<dialog id="gdZoom" aria-label="Screenshot, full size"><p></p><button type="button" class="x" aria-label="Close">×</button><img alt=""></dialog><div id="ppop" role="dialog" aria-modal="false" aria-label="Policy section" hidden></div>
+<footer>Pharmacy Attendance Tracker · <span id="ver"></span></footer>
+<dialog id="cdlg"><form method="dialog" id="cdF"><h2>Comment decision</h2><p id="cdT"></p><label>Category<br><select id="cdCat"></select></label><br><label>Time (optional)<br><input id="cdTime" placeholder="e.g. 2:30 pm"></label><br><label>Note (optional)<br><input id="cdNote" style="width:100%"></label>
+ <p><button value="ok" class="pri">Save</button> <button value="cancel" formnovalidate>Cancel</button></p></form></dialog>
+<dialog id="fsdlg" style="max-width:1000px"><form method="dialog"><h2>Build setup from schedule</h2><p class="mut">Review the people found in the schedule. Untick anyone to skip, and fix names, roles and primary sites. Next, the setup wizard asks for the rest (managers, Windows usernames, last names).</p>
+ <div id="fsBody" style="max-height:60vh;overflow:auto"></div><p><button value="ok" class="pri" id="fsOk">Create sites and employees</button> <button value="cancel" formnovalidate>Cancel</button></p></form></dialog>
+<dialog id="dlg"><form method="dialog"><h2 id="dlgT"></h2><label id="dlgDL" hidden>Termination date (required)<br><input type="date" id="dlgD"></label><br><label>Reason<br><select id="dlgP" style="width:100%"></select></label><br><label><span id="dlgRL">Details (optional)</span><br><input id="dlgR" style="width:100%" placeholder="extra detail; required for Other"></label><p class="msg" id="dlgErr"></p><p><button value="ok" class="pri" id="dlgOk">OK</button> <button value="cancel">Cancel</button></p></form></dialog>
+<dialog id="wiz" style="max-width:820px"><form method="dialog" id="wizF"><h2>Setup wizard</h2><div id="wzProg"></div><div id="wzBody"></div>
+ <p><button type="button" id="wzBack">Back</button> <button type="button" id="wzNext" class="pri">Next</button> <button value="cancel">Close (progress is kept)</button></p></form></dialog>
+<dialog id="bulkDlg" style="max-width:820px;width:96%" aria-label="Log selected suggestions"><h2 id="bulkT">Log selected suggestions</h2><div id="bulkList"></div><label>Shared note (optional, added to every event)<input id="bulkNote" placeholder="e.g. reviewed with schedule"></label><p class="msg" id="bulkMsg"></p><p><button type="button" class="pri" id="bulkOk">Log all</button> <button type="button" id="bulkCancel">Cancel</button></p></dialog>
+<dialog id="evDlg" style="max-width:980px;width:96%" aria-label="Log event from schedule suggestion"><p class="mut" id="evDlgInfo"></p><div id="evDlgBody"></div></dialog>
+<dialog id="nvdlg" style="max-width:1000px;width:95%"><form method="dialog"><h2 id="nvT">Doctor's note</h2><div id="nvBody" style="max-height:72vh;overflow:auto"></div><p><button type="button" id="nvDl" class="pri">Download</button> <button value="cancel">Close</button></p></form></dialog>
+<script id="engine">
+/*ENGINE*/
+</script>
+<script src="ui.js"></script>
+</body></html>
