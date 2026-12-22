@@ -13,6 +13,8 @@ What it does:
 
 All dates and times are shown in your computer's local time.
 
+Built as a SAW (Stand-Alone Website: one offline HTML file) with [SAW Toolkit](https://github.com/jgo-builder/saw-toolkit).
+
 ## Try it
 
 The `attendance/` folder includes fictional sample files: `attendance-data.SAMPLE.json`, `schedule.SAMPLE.xlsx` and `workday.SAMPLE.zip`. Load them from the app to see how it works.
